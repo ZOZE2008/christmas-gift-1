@@ -528,3 +528,24 @@ if (
   },500);
 })();
 </script>
+<script>
+(function(){ // تشغيل ورا بعض + بحث بمقاطع 30 ثانية من Apple
+  audio.loop=false;
+  audio.addEventListener('ended',()=>{const s=document.getElementById('pick');if(!D.songs.length)return;
+    s.selectedIndex=(s.selectedIndex+1)%D.songs.length;audio.src=D.songs[s.selectedIndex].src;play()});
+  const list=document.getElementById('songs'),q=document.createElement('input'),go=document.createElement('button'),out=document.createElement('div');
+  q.placeholder='ابحث عن أغنية';q.style.cssText='width:100%;box-sizing:border-box;margin-top:10px';go.type='button';go.className='b';go.textContent='ابحث';
+  list.after(q,go,out);
+  const find=async()=>{if(!q.value.trim())return;out.textContent='بيدور...';
+    try{const r=await(await fetch('https://itunes.apple.com/search?media=music&country=eg&limit=6&term='+encodeURIComponent(q.value))).json();
+      out.textContent=r.results.length?'':'ملقتش حاجة';
+      for(const t of r.results){if(!t.previewUrl)continue;
+        const row=document.createElement('div'),name=t.trackName+' - '+t.artistName,a=document.createElement('a'),add=document.createElement('button');
+        a.textContent=name;a.href=t.trackViewUrl;a.target='_blank';a.style.color='inherit';
+        add.type='button';add.className='b';add.textContent='ضيف';
+        add.onclick=()=>{D.songs.push({name,src:t.previewUrl});songs();changed();add.textContent='اتضافت ✓';add.disabled=true};
+        row.append(a,' ',add);out.append(row)}
+    }catch(e){out.textContent='البحث مش شغال دلوقتي، جرّب تاني'}};
+  go.onclick=find;q.onkeydown=e=>{if(e.key==='Enter')find()};
+})();
+</script>
