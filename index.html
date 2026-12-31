@@ -474,7 +474,7 @@ if (
   const tick=()=>{
     box.hidden=!on.classList.contains('show');
     const m=Math.max(0,Math.floor((Date.now()-new Date(2026,6,15))/60000));
-    box.innerHTML='<div style="font-size:19px">من يوم ما ظهرتي في حياتي</div><div style="font-size:26px;color:#ffd98a">'+Math.floor(m/1440)+' يوم و '+Math.floor(m/60)%24+' ساعة و '+m%60+' دقيقة</div>';
+    box.innerHTML='<div style="font-size:19px">من وقت ما بقينا سوا /div><div style="font-size:26px;color:#ffd98a">'+Math.floor(m/1440)+' يوم و '+Math.floor(m/60)%24+' ساعة و '+m%60+' دقيقة</div>';
   };
   tick();setInterval(tick,1000);
 })();
