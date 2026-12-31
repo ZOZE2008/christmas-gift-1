@@ -502,22 +502,33 @@ if (
   }
 
   function viewer(){
-    el('h3','برطمان الأسباب');const note=el('p','دوسي وطلعي ورقة');let i=0;
-    btn('🫙 طلعي ورقة',()=>{const a=lines('reasons',R);if(a.length)note.textContent=a[i++%a.length]});
+    el('h3','برطمان الأسباب');const jar=el('div','');jar.className='jar';
+    for(let p=0;p<14;p++){const r=el('i','',jar);r.style.cssText=`left:${8+(p%4)*21+Math.random()*7}%;bottom:${5+Math.floor(p/4)*15}%;--r:${Math.random()*70-35}deg;background:${['#fff6dc','#ffd9e0','#ffe9a8'][p%3]};animation-delay:${-p/5}s`}
+    const note=el('div','دوسي على البرطمان');note.className='note';let taps=0,i=0,full='';
+    const draw=()=>{jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
+      if(!taps++){note.textContent='لا استني! اقلبي.. انتي خمامة 😂';return}
+      const a=lines('reasons',R);if(!a.length)return;full=a[i++%a.length];
+      note.className='note paper half';note.textContent=full.slice(0,Math.ceil(full.length*.4))+'... (دوسي على الورقة)'};
+    jar.onclick=draw;note.onclick=()=>{if(note.classList.contains('half')){note.className='note paper open';note.textContent=full}};
 
-    el('h3','اختاري هديتك');const wrap=el('div',''),msg=el('p',key()?'اخترتي: '+key():'كوبون واحد بس');
-    lines('coupons',C).forEach(name=>btn('🎁 '+name,async()=>{
-      const all=wrap.querySelectorAll('button');all.forEach(b=>b.disabled=true);
-      try{
-        if(ONLINE&&!OWNER){const r=await fetch(SB_URL+'/rest/v1/picks',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({choice:name})});if(!r.ok)throw 0;try{localStorage.setItem('coupon',name)}catch(e){}}
-        msg.textContent='اخترتي: '+name+' ❤️';
-      }catch(e){msg.textContent='موصلش، جربي تاني';all.forEach(b=>b.disabled=false)}
-    },wrap).disabled=!!key());
+    el('h3','اختاري هديتك');const wrap=el('div',''),msg=el('p','صندوق واحد بس 👀');wrap.className='gifts';
+    const names=lines('coupons',C),boxes=[];
+    const reveal=(name,now)=>{msg.textContent='اخترتي: '+name+' ❤️';
+      boxes.forEach((g,n)=>{g.disabled=true;const mine=names[n]===name;
+        setTimeout(()=>{g.classList.add('opened',mine?'mine':'other')},now||mine?0:900+n*350)})};
+    names.forEach((name,n)=>{const g=el('button','',wrap);g.type='button';g.className='gbox';g.style.setProperty('--c',['#b3132b','#1f6b45','#6a2c91','#1d4e89'][n%4]);
+      el('span','🎀',g).className='lid';el('span','',g).className='base';el('span',name,g).className='tag';boxes.push(g);
+      g.onclick=async()=>{boxes.forEach(b=>b.disabled=true);
+        try{
+          if(ONLINE&&!OWNER){const r=await fetch(SB_URL+'/rest/v1/picks',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({choice:name})});if(!r.ok)throw 0;try{localStorage.setItem('coupon',name)}catch(e){}}
+          reveal(name);setTimeout(launch,200);
+        }catch(e){msg.textContent='موصلش، جربي تاني';boxes.forEach(b=>b.disabled=false)}}});
+    if(names.includes(key()))reveal(key(),true);
 
     el('h3','أمنيتك للسنة الجديدة');const w=el('input','');w.placeholder='اكتبي أمنيتك';
-    btn('طيريها 🚀',()=>{if(!w.value.trim())return;const f=el('div',w.value,document.body);w.value='';
-      f.style.cssText='position:fixed;left:0;right:0;bottom:15%;text-align:center;font-size:24px;color:#ffd98a;z-index:55;pointer-events:none';
-      f.animate([{transform:'none',opacity:1},{transform:'translateY(-65vh) scale(.4)',opacity:0}],{duration:2500,easing:'ease-in'}).onfinish=()=>{f.remove();for(let n=0;n<8;n++)setTimeout(launch,n*150)}});
+    btn('طيريها 🚀',()=>{if(!w.value.trim())return;const f=el('div','✨ '+w.value+' ✨',document.body);w.value='';f.className='wish';f.dir='rtl';
+      f.animate([{top:'75%',opacity:0,transform:'translateX(-50%) scale(.7)'},{top:'65%',opacity:1,transform:'translateX(-50%) scale(1.1)',offset:.15},{top:'10%',opacity:1,transform:'translateX(-50%) scale(1)',offset:.8},{top:'-5%',opacity:0,transform:'translateX(-50%) scale(.5)'}],{duration:6000,easing:'ease-in-out'})
+        .onfinish=()=>{f.remove();for(let n=0;n<8;n++)setTimeout(launch,n*150)}});
 
     el('h3','تكملي معايا 2027؟');const area=el('div','');area.style.minHeight='190px';
     const joke=['هههه بتهزري صح؟','الزرار ده بايظ، جربي اللي جنبه 😌','لا؟ مفيش عندنا الكلمة دي','حتى الزرار مش موافق','خلاص بقى، دوسي آه 😂'];
@@ -557,3 +568,26 @@ if (
   go.onclick=find;q.onkeydown=e=>{if(e.key==='Enter')find()};
 })();
 </script>
+<style>
+.jar{position:relative;width:170px;height:210px;margin:30px auto 10px;border:4px solid #ffffff88;border-radius:30px 30px 46px 46px;background:linear-gradient(100deg,#ffffff30,#ffffff08 40%,#ffffff20);cursor:pointer}
+.jar:before{content:'';position:absolute;left:18%;right:18%;top:-24px;height:22px;border-radius:6px;background:#d4af37}
+.jar i{position:absolute;width:30px;height:22px;border-radius:3px;box-shadow:inset 0 -7px #0002;transform:rotate(var(--r));animation:bob 2.5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-9px) rotate(calc(var(--r) * -1))}}
+.jar.shake{animation:sh .5s}@keyframes sh{25%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
+.note{margin:14px auto;min-height:30px}
+.paper{max-width:300px;padding:16px;background:#fff6dc;color:#4a1220;border-radius:6px;font-weight:700;cursor:pointer;transform-origin:top;animation:un .6s}
+.paper.half{border-bottom:12px solid #e6d3a3}.paper.open{animation-name:un2}
+@keyframes un{from{transform:perspective(500px) rotateX(-90deg)}}@keyframes un2{from{transform:perspective(500px) rotateX(-50deg)}}
+.gifts{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.gbox{position:relative;width:120px;height:170px;background:none;border:0;padding:0;color:#4a1220;font:inherit;cursor:pointer;transition:.5s}
+.gbox span{position:absolute;left:10px;right:10px}
+.gbox .base{bottom:0;height:80px;border-radius:8px;background:linear-gradient(90deg,transparent 42%,#ffd98a 42% 58%,transparent 58%),var(--c);z-index:2}
+.gbox .lid{bottom:80px;left:4px;right:4px;height:24px;font-size:30px;line-height:0;border-radius:6px;background:var(--c);filter:brightness(1.3);z-index:3;transition:.7s}
+.gbox .tag{bottom:20px;padding:6px 2px;background:#fff6dc;border-radius:6px;font-size:14px;font-weight:700;opacity:0;z-index:1;transition:.7s .2s}
+.gbox.opened .lid{transform:translate(45px,-75px) rotate(55deg);opacity:0}
+.gbox.opened .tag{bottom:88px;opacity:1}
+.gbox.mine{transform:scale(1.15);filter:drop-shadow(0 0 16px #ffd98a)}
+.gbox.mine .tag{background:#ffd98a}.gbox.mine .tag:after{content:' ✅ اختيارك'}
+.gbox.other{opacity:.5}
+.wish{position:fixed;left:50%;width:max-content;max-width:85vw;padding:14px 22px;border-radius:99px;background:#2b0b12ee;border:2px solid #ffd98a;box-shadow:0 0 30px #ffd98a;color:#ffd98a;font-size:24px;z-index:70;pointer-events:none}
+</style>
