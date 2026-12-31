@@ -298,8 +298,16 @@ function publishButton(){const b=document.createElement('button');b.id='pub';b.c
   b.style.cssText='position:fixed;bottom:12px;right:12px;z-index:45';
   const c=document.createElement('style');c.textContent='body:not(.edit) #pub{display:none}';document.head.append(c);document.body.append(b);
   b.onclick=async()=>{b.disabled=true;b.textContent='بينشر...';
-    try{const r=await api('/rest/v1/site?id=eq.1',{method:'PATCH',headers:{Authorization:'Bearer '+token,Prefer:'return=representation'},body:JSON.stringify({data:D})});if(!r.length)throw 0;alert('اتنشر ✓')}
-    catch(e){alert('النشر فشل. اعمل refresh وسجّل دخول تاني.')}
+    try{
+      for(const[i,song]of D.songs.entries()){if(!song.src.startsWith('data:'))continue;
+        b.textContent='بيرفع أغنية '+(i+1)+' من '+D.songs.length;
+        const blob=await(await fetch(song.src)).blob(),name=Date.now()+'-'+i+'.mp3';
+        const up=await fetch(SB_URL+'/storage/v1/object/songs/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token,'Content-Type':blob.type||'audio/mpeg'},body:blob});
+        if(!up.ok)throw new Error('رفع الأغنية: '+await up.text());
+        song.src=SB_URL+'/storage/v1/object/public/songs/'+name;changed()}
+      b.textContent='بينشر...';
+      const r=await api('/rest/v1/site?id=eq.1',{method:'PATCH',headers:{Authorization:'Bearer '+token,Prefer:'return=representation'},body:JSON.stringify({data:D})});if(!r.length)throw new Error('قاعدة البيانات مش سامحة للمستخدم ده');alert('اتنشر ✓')}
+    catch(e){alert('النشر فشل: '+String(e.message).slice(0,250))}
     b.disabled=false;b.textContent='انشر التعديلات'}}
 (async()=>{
   if(ONLINE&&!OWNER){ // الزائر
