@@ -524,7 +524,7 @@ if (
         .onfinish=()=>p.classList.add('unfold');
       veil.onclick=()=>{veil.remove();r.style.visibility=''}}
 
-    el('h3','اختاري هديتك');const wrap=el('div',''),msg=el('p','صندوق واحد بس 👀');wrap.className='gifts';
+    el('h3','اختاري هديتك');const wrap=el('div',''),msg=el('p','صندوق واحد بس 👀');wrap.className='gifts';msg.style.cssText='margin-top:60px;position:relative;z-index:10';
     const names=lines('coupons',C),boxes=[];
     const reveal=(name,now)=>{msg.textContent='اخترتي: '+name+' ❤️';
       boxes.forEach((g,n)=>{g.disabled=true;const mine=names[n]===name;
