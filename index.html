@@ -503,13 +503,13 @@ if (
 
   function viewer(){
     el('h3','برطمان الأسباب');const jar=el('div','');jar.className='jar';
-    for(let p=0;p<14;p++){const r=el('i','',jar);r.style.cssText=`left:${8+(p%4)*21+Math.random()*7}%;bottom:${5+Math.floor(p/4)*15}%;--r:${Math.random()*70-35}deg;background:${['#fff6dc','#ffd9e0','#ffe9a8'][p%3]};animation-delay:${-p/5}s`}
+    for(let p=0,n=lines('reasons',R).length,rows=Math.ceil(n/4);p<n;p++){const r=el('i','',jar);r.style.cssText=`left:${8+(p%4)*21+Math.random()*7}%;bottom:${5+Math.floor(p/4)*Math.min(15,75/rows)}%;--r:${Math.random()*70-35}deg;background:${['#fff6dc','#ffd9e0','#ffe9a8'][p%3]};animation-delay:${-p/5}s`}
     const note=el('div','دوسي على البرطمان');note.className='note';let taps=0,i=0,full='';
     const draw=()=>{jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
       if(!taps++){note.textContent='لا استني! اقلبي.. انتي خمامة 😂';return}
       const a=lines('reasons',R);if(!a.length)return;full=a[i++%a.length];
-      note.className='note paper half';note.textContent=full.slice(0,Math.ceil(full.length*.4))+'... (دوسي على الورقة)'};
-    jar.onclick=draw;note.onclick=()=>{if(note.classList.contains('half')){note.className='note paper open';note.textContent=full}};
+      note.className='note';void note.offsetWidth;note.className='note paper open';note.textContent=full};
+    jar.onclick=draw;
 
     el('h3','اختاري هديتك');const wrap=el('div',''),msg=el('p','صندوق واحد بس 👀');wrap.className='gifts';
     const names=lines('coupons',C),boxes=[];
