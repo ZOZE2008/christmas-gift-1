@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>هدية الكريسماس</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سنة جديدة مع لولتي</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:radial-gradient(120% 60% at 50% 0,#1b2450,#070a17 70%) fixed,#070a17;color:#f6efe2;font-family:"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:hidden}
@@ -230,8 +230,10 @@ $('#addsong').onchange=async e=>{for(const f of e.target.files)D.songs.push({nam
 $('#introin').oninput=e=>{D.t.intro=e.target.value;changed()};
 $('#lockin').oninput=e=>{D.t.lock=e.target.value;changed()};
 const OPEN=new Date(2027,0,1,0,0,0).getTime();let tick;
-function unlock(){clearInterval(tick);$('#lock').classList.remove('on');intro();for(let i=0;i<10;i++)setTimeout(launch,i*200)}
-function lock(){if(Date.now()>=OPEN)return intro();$('#lockt').textContent=D.t.lock||'';$('#skip').hidden=!!baked;$('#bar').hidden=true;$('#lock').classList.add('on');
+// شماريخ كتير لمدة 20 ثانية، بعد ما شاشة الباسورد تتقفل
+function party(){if(document.getElementById('pw-after-lock'))return setTimeout(party,500);for(let i=0;i<120;i++)setTimeout(launch,i*160+Math.random()*120)}
+function unlock(){clearInterval(tick);$('#lock').classList.remove('on');intro();party()}
+function lock(){if(Date.now()>=OPEN){intro();return party()}$('#lockt').textContent=D.t.lock||'';$('#skip').hidden=!!baked;$('#bar').hidden=true;$('#lock').classList.add('on');
  const step=()=>{let s=Math.ceil((OPEN-Date.now())/1000);if(s<=0){$('#bar').hidden=!D.songs.length;return unlock()}const v=[s/86400|0,(s/3600|0)%24,(s/60|0)%60,s%60];$('#clock').innerHTML=['DAYS','HOURS','MINUTES','SECONDS'].map((n,i)=>`<div><b>${String(v[i]).padStart(2,'0')}</b>${n}</div>`).join('')};clearInterval(tick);tick=setInterval(step,250);step()}
 $('#skip').onclick=()=>{$('#bar').hidden=!D.songs.length;unlock()};
 function all(){$('#lockin').value=D.t.lock||'';$('#on').classList.remove('show');$('#drawbtn').classList.remove('on');$('#introin').value=D.t.intro||'';$('#letterin').value=D.t.letter||'';document.body.classList.toggle('edit',edit);for(const k of['title','lead','final'])bind($('[data-t='+k+']'),D.t,k);
@@ -421,3 +423,103 @@ if (
 })();
 </script>
 </body></html>
+<script>
+(function(){ // تلج بعمق: القريب أكبر وأسرع، والبعيد أصغر وأخف
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+  document.body.appendChild(c);
+  const dot=document.createElement('canvas');dot.width=dot.height=32;
+  const d=dot.getContext('2d'),g=d.createRadialGradient(13,13,1,16,16,16);
+  g.addColorStop(0,'#fff');g.addColorStop(.45,'rgba(235,244,255,.9)');g.addColorStop(1,'rgba(200,220,255,0)');
+  d.fillStyle=g;d.fillRect(0,0,32,32);
+  let W,H;const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();addEventListener('resize',size);
+  const flakes=Array.from({length:innerWidth<600?110:220},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.pow(Math.random(),2),p:Math.random()*6.28}));
+  let last=performance.now();
+  requestAnimationFrame(function fall(now){
+    const k=Math.min(50,now-last)/16;last=now;x.clearRect(0,0,W,H);
+    for(const f of flakes){
+      f.y+=(.5+f.z*2.6)*k;f.p+=.015*k;f.x+=Math.sin(f.p)*(.2+f.z)*k;
+      if(f.y>H+20){f.y=-20;f.x=Math.random()*W}
+      const r=3+f.z*14;x.globalAlpha=.35+f.z*.55;x.drawImage(dot,f.x,f.y,r,r);
+    }
+    requestAnimationFrame(fall);
+  });
+})();
+</script>
+<script>
+(function(){ // عداد من 15/7/2026، بيظهر لما الشجرة تنور
+  const on=document.getElementById('on'),stage=document.getElementById('stage');
+  if(!on||!stage)return;
+  const box=document.createElement('div');box.dir='rtl';box.hidden=true;
+  box.style.cssText='text-align:center;margin:28px auto;padding:0 16px;color:#f6e7c1;line-height:1.8';
+  stage.after(box);
+  const tick=()=>{
+    box.hidden=!on.classList.contains('show');
+    const m=Math.max(0,Math.floor((Date.now()-new Date(2026,6,15))/60000));
+    box.innerHTML='<div style="font-size:19px">من يوم ما ظهرتي في حياتي</div><div style="font-size:26px;color:#ffd98a">'+Math.floor(m/1440)+' يوم و '+Math.floor(m/60)%24+' ساعة و '+m%60+' دقيقة</div>';
+  };
+  tick();setInterval(tick,1000);
+})();
+</script>
+<style>
+#extra{max-width:520px;margin:32px auto 90px;padding:0 16px;text-align:center;color:#f6e7c1;line-height:1.8}
+#extra h3{color:#ffd98a;margin:36px 0 10px}
+#extra textarea,#extra input{box-sizing:border-box;width:100%;padding:10px;border-radius:10px;border:1px solid #d4af3777;background:#190509;color:#fff;font:inherit}
+#extra .x{background:#d4af37;color:#24060a;border:0;border-radius:99px;padding:9px 18px;margin:5px;font:inherit;font-weight:700;cursor:pointer}
+#extra .x:disabled{opacity:.4}
+</style>
+<script>
+(function(){ // برطمان الأسباب، الكوبونات، الأمنية، وسؤال الآخر
+  const box=document.createElement('section');box.id='extra';box.dir='rtl';document.getElementById('stage').parentNode.append(box);
+  const el=(t,text,p=box)=>{const e=document.createElement(t);e.textContent=text;p.append(e);return e};
+  const btn=(text,fn,p)=>{const b=el('button',text,p);b.type='button';b.className='x';b.onclick=fn;return b};
+  const lines=(k,def)=>(D[k]??def).split('\n').map(v=>v.trim()).filter(Boolean);
+  const R='ضحكتك بتظبط يومي\nبتسمعيني حتى وأنا بتكلم في أي كلام\nوجودك مخلي كل حاجة أحلى';
+  const C='خروجة على ذوقك\nأكلتك المفضلة\nمكالمة لحد ما تنامي';
+  const key=()=>{try{return localStorage.getItem('coupon')}catch(e){return null}};
+
+  function editor(){
+    for(const [k,def,title] of [['reasons',R,'أسباب البرطمان (كل سطر سبب)'],['coupons',C,'الكوبونات (كل سطر كوبون)']]){
+      el('h3',title);const t=el('textarea','');t.rows=5;t.value=D[k]??def;t.oninput=()=>{D[k]=t.value;changed()};
+    }
+    el('h3','اختياراتها');const out=el('div','لسه مختارتش');
+    if(token)api('/rest/v1/picks?select=choice,created_at&order=created_at.desc',{headers:{Authorization:'Bearer '+token}})
+      .then(rows=>{if(!rows.length)return;out.textContent='';rows.forEach(r=>el('div',r.choice+'، '+new Date(r.created_at).toLocaleString('ar-EG'),out))})
+      .catch(()=>out.textContent='مقدرتش أجيب الاختيارات');
+  }
+
+  function viewer(){
+    el('h3','برطمان الأسباب');const note=el('p','دوسي وطلعي ورقة');let i=0;
+    btn('🫙 طلعي ورقة',()=>{const a=lines('reasons',R);if(a.length)note.textContent=a[i++%a.length]});
+
+    el('h3','اختاري هديتك');const wrap=el('div',''),msg=el('p',key()?'اخترتي: '+key():'كوبون واحد بس');
+    lines('coupons',C).forEach(name=>btn('🎁 '+name,async()=>{
+      const all=wrap.querySelectorAll('button');all.forEach(b=>b.disabled=true);
+      try{
+        if(ONLINE&&!OWNER){const r=await fetch(SB_URL+'/rest/v1/picks',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({choice:name})});if(!r.ok)throw 0;try{localStorage.setItem('coupon',name)}catch(e){}}
+        msg.textContent='اخترتي: '+name+' ❤️';
+      }catch(e){msg.textContent='موصلش، جربي تاني';all.forEach(b=>b.disabled=false)}
+    },wrap).disabled=!!key());
+
+    el('h3','أمنيتك للسنة الجديدة');const w=el('input','');w.placeholder='اكتبي أمنيتك';
+    btn('طيريها 🚀',()=>{if(!w.value.trim())return;const f=el('div',w.value,document.body);w.value='';
+      f.style.cssText='position:fixed;left:0;right:0;bottom:15%;text-align:center;font-size:24px;color:#ffd98a;z-index:55;pointer-events:none';
+      f.animate([{transform:'none',opacity:1},{transform:'translateY(-65vh) scale(.4)',opacity:0}],{duration:2500,easing:'ease-in'}).onfinish=()=>{f.remove();for(let n=0;n<8;n++)setTimeout(launch,n*150)}});
+
+    el('h3','تكملي معايا 2027؟');const area=el('div','');area.style.minHeight='190px';
+    const joke=['هههه بتهزري صح؟','الزرار ده بايظ، جربي اللي جنبه 😌','لا؟ مفيش عندنا الكلمة دي','حتى الزرار مش موافق','خلاص بقى، دوسي آه 😂'];
+    const say=el('p','');let n=0,no;
+    btn('آه ❤️',()=>{say.textContent='كنت عارف ❤️ كل سنة وانتي معايا';no.remove();for(let k=0;k<25;k++)setTimeout(launch,k*150)},area);
+    const run=e=>{e.preventDefault();no.style.transform=`translate(${Math.random()*160-80}px,${30+Math.random()*80}px)`;say.textContent=joke[n++%joke.length]};
+    no=btn('لا',run,area);no.style.transition='transform .2s';no.onpointerenter=e=>{if(e.pointerType==='mouse')run(e)};no.onpointerdown=run;no.onclick=e=>{if(!e.detail)run(e)};
+    area.before(say);
+  }
+
+  let mode;
+  setInterval(()=>{
+    if(!document.getElementById('boxes').children.length)return;
+    if(mode!==edit){mode=edit;box.textContent='';edit?editor():viewer()}
+    box.hidden=!edit&&!document.getElementById('on').classList.contains('show');
+  },500);
+})();
+</script>
