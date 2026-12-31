@@ -502,14 +502,22 @@ if (
   }
 
   function viewer(){
-    el('h3','برطمان الأسباب');const jar=el('div','');jar.className='jar';
-    for(let p=0,n=lines('reasons',R).length,rows=Math.ceil(n/4);p<n;p++){const r=el('i','',jar);r.style.cssText=`left:${8+(p%4)*21+Math.random()*7}%;bottom:${5+Math.floor(p/4)*Math.min(15,75/rows)}%;--r:${Math.random()*70-35}deg;background:${['#fff6dc','#ffd9e0','#ffe9a8'][p%3]};animation-delay:${-p/5}s`}
-    const note=el('div','دوسي على البرطمان');note.className='note';let taps=0,i=0,full='';
-    const draw=()=>{jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
-      if(!taps++){note.textContent='لا استني! اقلبي.. انتي خمامة 😂';return}
-      const a=lines('reasons',R);if(!a.length)return;full=a[i++%a.length];
-      note.className='note';void note.offsetWidth;note.className='note paper open';note.textContent=full};
-    jar.onclick=draw;
+    el('h3','برطمان الأسباب');    const jar=el('div','');jar.className='jar';const reasons=lines('reasons',R),rows=Math.ceil(reasons.length/4);
+    const spots=reasons.map((_,p)=>[8+(p%4)*21+Math.random()*7,5+Math.floor(p/4)*Math.min(15,75/rows)]);
+    const note=el('div','اقلبي البرطمان');note.className='note';let taps=0;
+    const papers=reasons.map((text,p)=>{const r=el('i','',jar);r.style.cssText=`left:${spots[p][0]}%;bottom:${spots[p][1]}%;--r:${Math.random()*70-35}deg;background:${['#fff6dc','#ffd9e0','#ffe9a8'][p%3]};animation-delay:${-p/5}s`;
+      r.onclick=e=>{e.stopPropagation();openPaper(r,text)};return r});
+    jar.onclick=()=>{jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
+      const mix=[...spots].sort(()=>Math.random()-.5);
+      papers.forEach((r,p)=>{r.style.left=mix[p][0]+'%';r.style.bottom=mix[p][1]+'%';r.style.setProperty('--r',Math.random()*70-35+'deg')});
+      note.textContent=taps++?'دوسي على أي ورقة':'لا استني! اقلبي.. انتي خمامة 😂'};
+    function openPaper(r,text){
+      const from=r.getBoundingClientRect(),veil=el('div','',document.body),p=el('div','',veil);veil.className='veil';p.className='letter';p.dir='rtl';
+      el('div',text,p);el('span','',p).className='flap top';el('span','',p).className='flap bottom';r.style.visibility='hidden';
+      const dx=from.x+from.width/2-innerWidth/2,dy=from.y+from.height/2-innerHeight/2;
+      p.animate([{transform:`translate(${dx}px,${dy}px) scale(.1) rotate(-20deg)`},{transform:`translate(${dx}px,${dy-160}px) scale(.3) rotate(15deg)`,offset:.45},{transform:'none'}],{duration:900,easing:'ease-out'})
+        .onfinish=()=>p.classList.add('unfold');
+      veil.onclick=()=>{veil.remove();r.style.visibility=''}}
 
     el('h3','اختاري هديتك');const wrap=el('div',''),msg=el('p','صندوق واحد بس 👀');wrap.className='gifts';
     const names=lines('coupons',C),boxes=[];
@@ -519,6 +527,10 @@ if (
     names.forEach((name,n)=>{const g=el('button','',wrap);g.type='button';g.className='gbox';g.style.setProperty('--c',['#b3132b','#1f6b45','#6a2c91','#1d4e89'][n%4]);
       el('span','🎀',g).className='lid';el('span','',g).className='base';el('span',name,g).className='tag';boxes.push(g);
       g.onclick=async()=>{boxes.forEach(b=>b.disabled=true);
+        const at=g.getBoundingClientRect();burst(g);g.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(.9)'},{transform:'scale(1)'}],500);
+        for(let k=0;k<60;k++){const c=el('b','',document.body),a=Math.random()*6.28,d=80+Math.random()*220;
+          c.style.cssText=`position:fixed;left:${at.x+at.width/2}px;top:${at.y+at.height/2}px;width:9px;height:14px;z-index:75;pointer-events:none;background:hsl(${Math.random()*360},90%,65%)`;
+          c.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+140}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:900+Math.random()*700,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>c.remove()}
         try{
           if(ONLINE&&!OWNER){const r=await fetch(SB_URL+'/rest/v1/picks',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({choice:name})});if(!r.ok)throw 0;try{localStorage.setItem('coupon',name)}catch(e){}}
           reveal(name);setTimeout(launch,200);
@@ -590,4 +602,12 @@ if (
 .gbox.mine .tag{background:#ffd98a}.gbox.mine .tag:after{content:' ✅ اختيارك'}
 .gbox.other{opacity:.5}
 .wish{position:fixed;left:50%;width:max-content;max-width:85vw;padding:14px 22px;border-radius:99px;background:#2b0b12ee;border:2px solid #ffd98a;box-shadow:0 0 30px #ffd98a;color:#ffd98a;font-size:24px;z-index:70;pointer-events:none}
+</style>
+<style>
+.jar i{cursor:pointer;transition:left .7s,bottom .7s}
+.veil{position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:center;justify-content:center;perspective:900px}
+.letter{position:relative;width:min(300px,80vw);min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;background:#fff6dc;color:#4a1220;font-size:21px;font-weight:700;line-height:1.8;box-shadow:0 20px 50px #000a;transform-style:preserve-3d}
+.letter .flap{position:absolute;left:0;right:0;height:50%;background:linear-gradient(#f3e3b8,#e6d3a3);backface-visibility:visible;transition:transform .8s ease,opacity .2s .7s}
+.letter .top{top:0;transform-origin:top}.letter .bottom{bottom:0;transform-origin:bottom;transition-delay:.6s,1.3s}
+.letter.unfold .top{transform:rotateX(175deg);opacity:0}.letter.unfold .bottom{transform:rotateX(-175deg);opacity:0}
 </style>
