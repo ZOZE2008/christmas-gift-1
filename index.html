@@ -345,10 +345,11 @@ function publishButton(){const b=document.createElement('button');b.id='pub';b.c
           letter-spacing: 0.4px; margin-bottom: 14px; line-height: 1.5;
           text-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
         ">${HINT_TEXT}</div>
-        <input id="pw-after-input" type="password" placeholder="الباسورد" autocomplete="off"
-          style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px;
-                 border: 1px solid rgba(212,175,55,0.45); background: #190509; color: #fff;
-                 font-size: 15px; text-align: center; margin-bottom: 10px; outline: none;" />
+        <div dir="ltr" style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:10px;">
+<input id="pw-d" aria-label="اليوم" inputmode="numeric" maxlength="2" autocomplete="off" style="width:80px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#190509;color:#fff;font-size:20px;text-align:center;outline:none;" />
+<span style="font-size:26px;color:#d4af37;">/</span>
+<input id="pw-m" aria-label="الشهر" inputmode="numeric" maxlength="2" autocomplete="off" style="width:80px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#190509;color:#fff;font-size:20px;text-align:center;outline:none;" />
+</div>
         <div id="pw-after-error" style="color: #ff8a8a; font-size: 13px; min-height: 18px; margin-bottom: 10px;"></div>
         <button id="pw-after-btn" type="button"
           style="width: 100%; padding: 11px; border: none; border-radius: 10px;
@@ -360,12 +361,13 @@ function publishButton(){const b=document.createElement('button');b.id='pub';b.c
 
     document.body.appendChild(overlay);
 
-    const input = document.getElementById("pw-after-input");
+    const input = document.getElementById("pw-d");
+    const month = document.getElementById("pw-m");
     const btn = document.getElementById("pw-after-btn");
     const err = document.getElementById("pw-after-error");
 
     function verify() {
-      if (input.value.trim() === LOCK_PASSWORD) {
+      if (Number(input.value) + "-" + Number(month.value) === LOCK_PASSWORD) {
         sessionStorage.setItem(UNLOCK_KEY, "1");
         overlay.remove();
       } else {
@@ -375,9 +377,10 @@ function publishButton(){const b=document.createElement('button');b.id='pub';b.c
     }
 
     btn.addEventListener("click", verify);
-    input.addEventListener("keydown", (e) => {
+    input.addEventListener("input", () => { if (input.value.length === 2) month.focus(); });
+    [input, month].forEach((el) => el.addEventListener("keydown", (e) => {
       if (e.key === "Enter") verify();
-    });
+    }));
     setTimeout(() => input.focus(), 50);
   }
 
