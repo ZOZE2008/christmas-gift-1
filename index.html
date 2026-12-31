@@ -506,11 +506,13 @@ if (
     const spots=reasons.map((_,p)=>[8+(p%4)*21+Math.random()*7,5+Math.floor(p/4)*Math.min(15,75/rows)]);
     const note=el('div','اقلبي البرطمان');note.className='note';let taps=0;
     const papers=reasons.map((text,p)=>{const r=el('i','',jar);r.style.cssText=`left:${spots[p][0]}%;bottom:${spots[p][1]}%;--r:${Math.random()*70-35}deg;background:${['#fff6dc','#ffd9e0','#ffe9a8'][p%3]};animation-delay:${-p/5}s`;
-      r.onclick=e=>{e.stopPropagation();openPaper(r,text)};return r});
-    jar.onclick=()=>{jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
+      r.onclick=e=>{if(taps>1){e.stopPropagation();openPaper(r,text)}};return r});
+    jar.onclick=()=>{
+      if(!taps){taps=1;note.textContent='لا استني! اقلبي.. انتي خمامة 😂';return}
+      taps++;jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
       const mix=[...spots].sort(()=>Math.random()-.5);
       papers.forEach((r,p)=>{r.style.left=mix[p][0]+'%';r.style.bottom=mix[p][1]+'%';r.style.setProperty('--r',Math.random()*70-35+'deg')});
-      note.textContent=taps++?'دوسي على أي ورقة':'لا استني! اقلبي.. انتي خمامة 😂'};
+      note.textContent='دوسي على أي ورقة علشان تفتحيها'};
     function openPaper(r,text){
       const from=r.getBoundingClientRect(),veil=el('div','',document.body),p=el('div','',veil);veil.className='veil';p.className='letter';p.dir='rtl';
       el('div',text,p);el('span','',p).className='flap top';el('span','',p).className='flap bottom';r.style.visibility='hidden';
@@ -617,3 +619,4 @@ body:not(.edit) #extra::after{content:'الموقع خلص..\A بس حبي لي�
   font-family:'Aref Ruqaa',serif;font-weight:700;font-size:clamp(34px,9vw,58px);line-height:1.8;color:#ffd98a;animation:glow 2s ease-in-out infinite alternate}
 @keyframes glow{from{text-shadow:0 0 8px #ff6b8a66}to{text-shadow:0 0 18px #ffd98a,0 0 40px #ff6b8a}}
 </style>
+<style>.jar.shake{animation:flip 1s ease-in-out}@keyframes flip{35%,65%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}</style>
